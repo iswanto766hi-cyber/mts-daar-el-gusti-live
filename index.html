@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Portal Akademik & Arena Game — MTS Daar El Gusti</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,6 +180,16 @@
           </div>
         </div>
         <button onclick="closeNotifSettingsModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm">✕</button>
+      </div>
+      <div class="mb-3 p-3 rounded-2xl bg-slate-950 border border-emerald-500/30 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-extrabold text-emerald-300">📲 Notifikasi Layar HP & Getar</p>
+          <p id="push-perm-status" class="text-[11px] text-slate-400">Aktifkan agar pesan baru muncul di bar HP</p>
+        </div>
+        <button type="button" onclick="requestMobileNotificationPermission()"
+          class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0">
+          Aktifkan
+        </button>
       </div>
       <div id="notif-tone-list" class="space-y-2 mb-4"></div>
       <div class="flex justify-end gap-2">
@@ -721,6 +733,57 @@
               </button>
             </div>
           </div>
+
+          <!-- Grid 4 Pilihan Permainan Board Game -->
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-3xl bg-slate-900/90 border border-rose-500/30 p-5 flex flex-col justify-between shadow-xl hover:border-rose-400 transition">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-2xl mb-3">🎲</div>
+                <h3 class="text-base font-extrabold text-white">Ludo Classic</h3>
+                <p class="text-xs text-slate-400 mt-1">Papan 4 warna klasik, aturan tabrak pion, dadu 3D berputar, hingga 4 pemain.</p>
+              </div>
+              <button type="button" onclick="launchGameRoom('ludo')"
+                class="mt-4 w-full py-2.5 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs font-extrabold shadow-lg transition">
+                Mainkan Ludo →
+              </button>
+            </div>
+
+            <div class="rounded-3xl bg-slate-900/90 border border-emerald-500/30 p-5 flex flex-col justify-between shadow-xl hover:border-emerald-400 transition">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl mb-3">♟️</div>
+                <h3 class="text-base font-extrabold text-white">Chess Arena</h3>
+                <p class="text-xs text-slate-400 mt-1">Catur strategis lengkap dengan peralihan sudut pandang Papan 2D & 3D.</p>
+              </div>
+              <button type="button" onclick="launchGameRoom('chess')"
+                class="mt-4 w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-extrabold shadow-lg transition">
+                Mainkan Catur →
+              </button>
+            </div>
+
+            <div class="rounded-3xl bg-slate-900/90 border border-amber-500/30 p-5 flex flex-col justify-between shadow-xl hover:border-amber-400 transition">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl mb-3">🃏</div>
+                <h3 class="text-base font-extrabold text-white">UNO Online</h3>
+                <p class="text-xs text-slate-400 mt-1">Meja kartu hijau arcade dengan kartu Skip, Reverse, Draw +2, & 4 pemain.</p>
+              </div>
+              <button type="button" onclick="launchGameRoom('uno')"
+                class="mt-4 w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 text-xs font-extrabold shadow-lg transition">
+                Mainkan UNO →
+              </button>
+            </div>
+
+            <div class="rounded-3xl bg-slate-900/90 border border-indigo-500/30 p-5 flex flex-col justify-between shadow-xl hover:border-indigo-400 transition">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-2xl mb-3">🐺</div>
+                <h3 class="text-base font-extrabold text-white">Werewolf Online</h3>
+                <p class="text-xs text-slate-400 mt-1">Desa api unggun 8 pemain dengan peran Werewolf, Seer, Doctor, & Hunter.</p>
+              </div>
+              <button type="button" onclick="launchGameRoom('werewolf')"
+                class="mt-4 w-full py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-extrabold shadow-lg transition">
+                Mainkan Werewolf →
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Ruang Pertandingan Aktif -->
@@ -821,7 +884,10 @@
     const SUPABASE_URL = 'https://lhuytygfeytoeqvhnzgf.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_JDhHdo5gg-YQhsoHc4151A_gZSDkUa-';
     const sb = (window.supabase && window.supabase.createClient)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false },
+          global: { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } }
+        })
       : null;
     let supabaseConnected = false;
 
@@ -868,7 +934,7 @@
       try {
         const { data: usersData, error: usersErr } = await sb.from('portal_users').select('*');
         if (usersErr) {
-          updateCloudStatusBadge(false, 'Mode Lokal');
+          updateCloudStatusBadge(false, `Mode Lokal (${usersErr.code || usersErr.message})`);
           return;
         }
         updateCloudStatusBadge(true);
@@ -1010,9 +1076,30 @@
       try {
         sb.channel('deg-portal-realtime')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_users' }, () => syncAllFromSupabase())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'social_posts' }, () => syncAllFromSupabase())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_messages' }, () => {
-            playSfx('notify');
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'social_posts' }, (payload) => {
+            if (payload.eventType === 'INSERT' && payload.new && currentUser && payload.new.author_username !== currentUser.username) {
+              triggerIncomingMobileAlert(
+                `Status Baru • ${payload.new.author_name || 'Madrasah'}`,
+                payload.new.text || 'Membagikan foto/video baru di beranda.'
+              );
+            }
+            syncAllFromSupabase();
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_messages' }, (payload) => {
+            if (payload.eventType === 'INSERT' && payload.new && currentUser && payload.new.sender_username !== currentUser.username) {
+              const m = payload.new;
+              const isRelevantClass = m.channel_type === 'class' &&
+                (currentUser.classId === 'all' || normalizeClassId(currentUser.classId) === m.channel_id);
+              const isRelevantDm = m.channel_type === 'dm' &&
+                typeof m.channel_id === 'string' && m.channel_id.split('__').includes(currentUser.username);
+              if (isRelevantClass || isRelevantDm) {
+                const title = m.channel_type === 'class'
+                  ? `${m.is_announcement ? '📢 PENGUMUMAN' : '💬 Chat'} KELAS ${m.channel_id}`
+                  : `💬 Pesan dari ${m.sender_name}`;
+                const body = m.text || (m.media_type === 'audio' ? '🎤 Pesan Suara' : m.media_type === 'video' ? '🎬 Lampiran Video' : '🖼️ Lampiran Foto');
+                triggerIncomingMobileAlert(title, `${m.sender_name}: ${body}`);
+              }
+            }
             syncAllFromSupabase();
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'tu_settings' }, () => syncAllFromSupabase())
@@ -1143,65 +1230,148 @@
 
     const EMOJI_PALETTE = ['😊','😂','❤️','👍','👏','🙏','🔥','🎉','✨','📚','🕌','🏆','🎲','♟️','🃏','🐺','😢','😮'];
     const NOTIF_TONES = [
-      { id: 'chime', label: 'Chime Madrasah (Lembut & Harmonis)' },
-      { id: 'bell', label: 'Bel Sekolah Digital' },
+      { id: 'loud_siren', label: '🔊 Sirine / Bel Madrasah Keras (Maksimal)' },
+      { id: 'chime', label: 'Chime Madrasah (Lantang & Harmonis)' },
+      { id: 'bell', label: 'Bel Sekolah Digital Keras' },
       { id: 'coin', label: 'Arcade Game Coin' },
       { id: 'pop', label: 'Pop Chat Ringan' },
       { id: 'mute', label: 'Hening (Tanpa Suara Notifikasi)' }
     ];
 
     /* ==================== WEB AUDIO SFX & NOTIFICATIONS ==================== */
+    let sharedAudioCtx = null;
+    function getUnlockedAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function requestMobileNotificationPermission() {
+      getUnlockedAudioContext();
+      playSfx('notify');
+      if (!('Notification' in window)) {
+        showToast('Browser ini belum mendukung notifikasi sistem.', 'warn');
+        return;
+      }
+      Notification.requestPermission().then((perm) => {
+        updatePushPermLabel();
+        if (perm === 'granted') {
+          showToast('Notifikasi HP & suara keras aktif!', 'success');
+          new Notification('MTS Daar El Gusti', {
+            body: 'Notifikasi pesan masuk & suara notifikasi keras telah aktif.',
+            icon: 'favicon.svg'
+          });
+        } else {
+          showToast('Izin notifikasi ditolak di pengaturan browser HP.', 'warn');
+        }
+      });
+    }
+
+    function updatePushPermLabel() {
+      const el = document.getElementById('push-perm-status');
+      if (!el || !('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        el.textContent = '✅ Aktif — Pesan baru muncul & berbunyi keras di HP';
+      } else if (Notification.permission === 'denied') {
+        el.textContent = '❌ Diblokir — Izinkan lewat pengaturan situs browser';
+      } else {
+        el.textContent = 'Ketuk Aktifkan agar pesan baru muncul di bar HP';
+      }
+    }
+
+    function triggerIncomingMobileAlert(title, body) {
+      playSfx('notify');
+      showToast(`${title}: ${body}`, 'info');
+      try {
+        if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 450]);
+      } catch (e) {}
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          const n = new Notification(title, {
+            body,
+            icon: 'favicon.svg',
+            badge: 'favicon.svg',
+            tag: 'deg-msg-' + Date.now(),
+            renotify: true
+          });
+          n.onclick = () => { window.focus(); n.close(); };
+        }
+      } catch (e) {}
+    }
+
     function playSfx(type = 'click') {
       try {
-        const tonePref = safeStorage.getItem(STORE_KEYS.NOTIF_TONE) || 'chime';
+        const tonePref = safeStorage.getItem(STORE_KEYS.NOTIF_TONE) || 'loud_siren';
         if (type === 'notify' && tonePref === 'mute') return;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+        const ctx = getUnlockedAudioContext();
+        if (!ctx) return;
         const now = ctx.currentTime;
 
         if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
           osc.type = 'sine';
           osc.frequency.setValueAtTime(520, now);
           osc.frequency.exponentialRampToValueAtTime(260, now + 0.05);
-          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.setValueAtTime(0.12, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
           osc.start(now);
           osc.stop(now + 0.06);
         } else if (type === 'dice') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(220, now);
           osc.frequency.exponentialRampToValueAtTime(640, now + 0.25);
-          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.setValueAtTime(0.2, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
           osc.start(now);
           osc.stop(now + 0.29);
         } else {
-          if (tonePref === 'bell') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, now);
-            osc.frequency.setValueAtTime(1174.66, now + 0.14);
+          // Compressor + Gain Tinggi untuk suara notifikasi yang keras & jernih di speaker HP
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.setValueAtTime(-12, now);
+          comp.ratio.setValueAtTime(8, now);
+          comp.connect(ctx.destination);
+
+          const playLoudNote = (freq, startOffset, dur, wave = 'sawtooth', vol = 0.85) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = wave;
+            osc.frequency.setValueAtTime(freq, now + startOffset);
+            g.gain.setValueAtTime(vol, now + startOffset);
+            g.gain.exponentialRampToValueAtTime(0.01, now + startOffset + dur);
+            osc.connect(g);
+            g.connect(comp);
+            osc.start(now + startOffset);
+            osc.stop(now + startOffset + dur + 0.02);
+          };
+
+          if (tonePref === 'loud_siren') {
+            playLoudNote(987.77, 0.00, 0.22, 'sawtooth', 0.9);
+            playLoudNote(1318.51, 0.20, 0.24, 'sawtooth', 0.95);
+            playLoudNote(1567.98, 0.42, 0.38, 'square', 0.95);
+          } else if (tonePref === 'bell') {
+            playLoudNote(880, 0.00, 0.25, 'square', 0.85);
+            playLoudNote(1174.66, 0.22, 0.42, 'square', 0.9);
           } else if (tonePref === 'coin') {
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(987.77, now);
-            osc.frequency.setValueAtTime(1318.51, now + 0.09);
+            playLoudNote(987.77, 0.00, 0.14, 'square', 0.85);
+            playLoudNote(1318.51, 0.12, 0.34, 'square', 0.9);
           } else if (tonePref === 'pop') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(420, now);
-            osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+            playLoudNote(540, 0.00, 0.18, 'triangle', 0.85);
+            playLoudNote(960, 0.10, 0.22, 'triangle', 0.85);
           } else {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(587.33, now);
-            osc.frequency.setValueAtTime(880, now + 0.14);
+            playLoudNote(783.99, 0.00, 0.22, 'triangle', 0.85);
+            playLoudNote(1046.50, 0.18, 0.36, 'triangle', 0.9);
           }
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-          osc.start(now);
-          osc.stop(now + 0.38);
         }
       } catch (e) {}
     }
@@ -1235,7 +1405,8 @@
 
     function openNotifSettingsModal() {
       playSfx('click');
-      const currentTone = safeStorage.getItem(STORE_KEYS.NOTIF_TONE) || 'chime';
+      updatePushPermLabel();
+      const currentTone = safeStorage.getItem(STORE_KEYS.NOTIF_TONE) || 'loud_siren';
       const list = document.getElementById('notif-tone-list');
       list.innerHTML = NOTIF_TONES.map(t => `
         <button type="button" onclick="selectNotifTone('${t.id}')"
@@ -1537,6 +1708,9 @@
 
     function enterDashboard() {
       playSfx('notify');
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('dashboard-screen').classList.remove('hidden');
       document.getElementById('user-display-name').textContent = currentUser.fullName;
