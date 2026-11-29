@@ -160,6 +160,37 @@
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-[200] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
 
+  <!-- ==================== SMART CATEGORY NOTIFICATION POPUP ==================== -->
+  <div id="smart-notif-popup" class="fixed bottom-5 right-4 z-[210] hidden w-[calc(100vw-2rem)] max-w-sm">
+    <div id="smart-notif-card" class="rounded-3xl bg-slate-900/95 border-2 border-emerald-400/60 p-4 shadow-2xl backdrop-blur-xl transition-all">
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="smart-notif-icon" class="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl shrink-0">
+            🔔
+          </div>
+          <div class="min-w-0">
+            <span id="smart-notif-badge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-300 mb-0.5">
+              NOTIFIKASI
+            </span>
+            <h4 id="smart-notif-title" class="text-xs sm:text-sm font-extrabold text-white truncate">Notifikasi Baru</h4>
+          </div>
+        </div>
+        <button type="button" onclick="hideSmartNotifPopup()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs shrink-0">
+          ✕
+        </button>
+      </div>
+      <p id="smart-notif-body" class="mt-2 text-xs text-slate-200 leading-relaxed line-clamp-3"></p>
+      <div class="mt-3 flex items-center justify-end gap-2">
+        <button type="button" onclick="hideSmartNotifPopup()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold">
+          Tutup
+        </button>
+        <button type="button" id="smart-notif-action-btn" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold">
+          Buka
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== IMAGE LIGHTBOX MODAL ==================== -->
   <div id="image-modal" class="fixed inset-0 z-[190] hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closeImageModal()">
     <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
@@ -191,7 +222,17 @@
           Aktifkan
         </button>
       </div>
-      <div id="notif-tone-list" class="space-y-2 mb-4"></div>
+      <div id="notif-tone-list" class="space-y-2 mb-3"></div>
+      <div class="mb-4 p-3 rounded-2xl bg-slate-950 border border-slate-800">
+        <p class="text-[11px] font-bold text-slate-300 mb-2">🧪 Pratinjau Popup Notifikasi per Kategori:</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="closeNotifSettingsModal(); showCategoryPopup({category:'chat', title:'Chat KELAS 7A • Wali Kelas', body:'Assalamu’alaikum, jangan lupa bawa buku Fiqih besok.', onAction:()=>switchMainSection('class')})" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold">💬 Chat</button>
+          <button type="button" onclick="closeNotifSettingsModal(); showCategoryPopup({category:'announcement', title:'Pengumuman Madrasah', body:'Besok pelaksanaan upacara bendera pukul 07.00 WIB.', onAction:()=>switchMainSection('class')})" class="px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[11px] font-bold">📢 Pengumuman</button>
+          <button type="button" onclick="closeNotifSettingsModal(); showCategoryPopup({category:'feed', title:'Status Baru • Kepala Madrasah', body:'Kegiatan tahfidz pekan ini berjalan lancar.', onAction:()=>switchMainSection('feed')})" class="px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-400/40 text-sky-300 text-[11px] font-bold">🏠 Status</button>
+          <button type="button" onclick="closeNotifSettingsModal(); showCategoryPopup({category:'tu', title:'Info SPP & Uang Buku', body:'Status pembayaran SPP bulan ini telah diperbarui oleh Admin TU.', onAction:()=>switchMainSection('tu')})" class="px-2.5 py-1 rounded-lg bg-purple-500/25 border border-purple-400/40 text-purple-300 text-[11px] font-bold">💳 TU/SPP</button>
+          <button type="button" onclick="closeNotifSettingsModal(); showCategoryPopup({category:'game', title:'Arena Board Games', body:'Meja permainan siap dimulai! Ketuk untuk masuk arena.', onAction:()=>switchMainSection('arena')})" class="px-2.5 py-1 rounded-lg bg-indigo-500/25 border border-indigo-400/40 text-indigo-300 text-[11px] font-bold">🎮 Game</button>
+        </div>
+      </div>
       <div class="flex justify-end gap-2">
         <button onclick="closeNotifSettingsModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Selesai</button>
       </div>
@@ -926,7 +967,7 @@
       }
     }
 
-    async function syncAllFromSupabase() {
+    async function syncAllFromSupabase(notifyNewItems = false) {
       if (!sb) {
         updateCloudStatusBadge(false, 'SDK Offline');
         return;
@@ -973,6 +1014,14 @@
 
         const { data: postsData } = await sb.from('social_posts').select('*');
         if (Array.isArray(postsData) && postsData.length > 0) {
+          postsData.forEach(p => {
+            const key = 'post_' + (p.id || `${p.author_username}_${p.created_at}`);
+            if (notifyNewItems && !seenAlertIds.has(key)) {
+              dispatchIncomingPostPopup(p);
+            } else {
+              seenAlertIds.add(key);
+            }
+          });
           const mappedPosts = postsData.map(p => ({
             id: p.id,
             authorUsername: p.author_username || '',
@@ -993,6 +1042,12 @@
           const classChats = {};
           const dmChats = {};
           msgData.forEach(m => {
+            const key = 'msg_' + (m.id || `${m.channel_id}_${m.sender_username}_${m.time_str}_${m.text}`);
+            if (notifyNewItems && !seenAlertIds.has(key)) {
+              dispatchIncomingMessagePopup(m);
+            } else {
+              seenAlertIds.add(key);
+            }
             if (m.channel_type === 'class') {
               classChats[m.channel_id] = classChats[m.channel_id] || [];
               classChats[m.channel_id].push({
@@ -1062,6 +1117,155 @@
       }
     }
 
+    let smartNotifTimer = null;
+    const seenAlertIds = new Set();
+
+    const NOTIF_CATEGORIES = {
+      chat: {
+        badge: '💬 PESAN CHAT',
+        icon: '💬',
+        cardClass: 'rounded-3xl bg-slate-900/95 border-2 border-emerald-400/60 p-4 shadow-2xl backdrop-blur-xl transition-all',
+        iconClass: 'w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl shrink-0',
+        badgeClass: 'inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-300 mb-0.5',
+        btnClass: 'px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold',
+        defaultActionLabel: 'Buka Obrolan'
+      },
+      announcement: {
+        badge: '📢 PENGUMUMAN PENTING',
+        icon: '📢',
+        cardClass: 'rounded-3xl bg-amber-950/95 border-2 border-amber-400 p-4 shadow-[0_15px_40px_rgba(245,158,11,0.35)] backdrop-blur-xl transition-all',
+        iconClass: 'w-10 h-10 rounded-2xl bg-amber-500/25 text-amber-300 flex items-center justify-center text-xl shrink-0',
+        badgeClass: 'inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-400 text-slate-950 mb-0.5',
+        btnClass: 'px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold',
+        defaultActionLabel: 'Baca Pengumuman'
+      },
+      feed: {
+        badge: '🏠 BERANDA STATUS',
+        icon: '🏠',
+        cardClass: 'rounded-3xl bg-slate-900/95 border-2 border-sky-400/60 p-4 shadow-2xl backdrop-blur-xl transition-all',
+        iconClass: 'w-10 h-10 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-xl shrink-0',
+        badgeClass: 'inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-500/20 text-sky-300 mb-0.5',
+        btnClass: 'px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-extrabold',
+        defaultActionLabel: 'Lihat Beranda'
+      },
+      tu: {
+        badge: '💳 ADMINISTRASI TU',
+        icon: '💳',
+        cardClass: 'rounded-3xl bg-slate-900/95 border-2 border-purple-400/60 p-4 shadow-2xl backdrop-blur-xl transition-all',
+        iconClass: 'w-10 h-10 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-xl shrink-0',
+        badgeClass: 'inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-purple-500/20 text-purple-300 mb-0.5',
+        btnClass: 'px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-extrabold',
+        defaultActionLabel: 'Cek SPP & Buku'
+      },
+      game: {
+        badge: '🎮 ARENA GAME',
+        icon: '🎮',
+        cardClass: 'rounded-3xl bg-slate-900/95 border-2 border-indigo-400/60 p-4 shadow-2xl backdrop-blur-xl transition-all',
+        iconClass: 'w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-xl shrink-0',
+        badgeClass: 'inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-indigo-500/20 text-indigo-300 mb-0.5',
+        btnClass: 'px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold',
+        defaultActionLabel: 'Masuk Arena'
+      },
+      account: {
+        badge: '👑 PENDAFTARAN AKUN',
+        icon: '👑',
+        cardClass: 'rounded-3xl bg-slate-900/95 border-2 border-amber-400/70 p-4 shadow-2xl backdrop-blur-xl transition-all',
+        iconClass: 'w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl shrink-0',
+        badgeClass: 'inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 mb-0.5',
+        btnClass: 'px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold',
+        defaultActionLabel: 'Kelola Akun'
+      }
+    };
+
+    function showCategoryPopup({ category = 'chat', title, body, actionLabel, onAction }) {
+      const cfg = NOTIF_CATEGORIES[category] || NOTIF_CATEGORIES.chat;
+      const wrap = document.getElementById('smart-notif-popup');
+      if (!wrap) return;
+
+      document.getElementById('smart-notif-card').className = cfg.cardClass;
+      document.getElementById('smart-notif-icon').className = cfg.iconClass;
+      document.getElementById('smart-notif-icon').textContent = cfg.icon;
+      document.getElementById('smart-notif-badge').className = cfg.badgeClass;
+      document.getElementById('smart-notif-badge').textContent = cfg.badge;
+      document.getElementById('smart-notif-title').textContent = title || 'Notifikasi Baru';
+      document.getElementById('smart-notif-body').textContent = body || '';
+
+      const actBtn = document.getElementById('smart-notif-action-btn');
+      actBtn.textContent = actionLabel || cfg.defaultActionLabel;
+      actBtn.className = cfg.btnClass;
+      actBtn.onclick = () => {
+        hideSmartNotifPopup();
+        if (typeof onAction === 'function') onAction();
+      };
+
+      wrap.classList.remove('hidden');
+      playSfx('notify');
+
+      if (smartNotifTimer) clearTimeout(smartNotifTimer);
+      smartNotifTimer = setTimeout(() => hideSmartNotifPopup(), 7000);
+    }
+
+    function hideSmartNotifPopup() {
+      const wrap = document.getElementById('smart-notif-popup');
+      if (wrap) wrap.classList.add('hidden');
+    }
+
+    function dispatchIncomingMessagePopup(m) {
+      if (!m || !currentUser || m.sender_username === currentUser.username) return;
+      const alertKey = 'msg_' + (m.id || `${m.channel_id}_${m.sender_username}_${m.time_str}_${m.text}`);
+      if (seenAlertIds.has(alertKey)) return;
+      seenAlertIds.add(alertKey);
+
+      const isRelevantClass = m.channel_type === 'class' &&
+        (currentUser.classId === 'all' || normalizeClassId(currentUser.classId) === m.channel_id);
+      const isRelevantDm = m.channel_type === 'dm' &&
+        typeof m.channel_id === 'string' && m.channel_id.split('__').includes(currentUser.username);
+      if (!isRelevantClass && !isRelevantDm) return;
+
+      const body = m.text || (m.media_type === 'audio' ? '🎤 Mengirim pesan suara' : m.media_type === 'video' ? '🎬 Mengirim lampiran video' : '🖼️ Mengirim lampiran foto');
+      const isAnn = m.channel_type === 'class' && !!m.is_announcement;
+      const category = isAnn ? 'announcement' : 'chat';
+      const title = m.channel_type === 'class'
+        ? `${isAnn ? 'Pengumuman' : 'Chat'} KELAS ${m.channel_id} • ${m.sender_name}`
+        : `Pesan Pribadi • ${m.sender_name}`;
+
+      triggerIncomingMobileAlert(title, body);
+      showCategoryPopup({
+        category,
+        title,
+        body: `${m.sender_name}: ${body}`,
+        actionLabel: m.channel_type === 'class' ? `Buka Kelas ${m.channel_id}` : 'Balas Pesan',
+        onAction: () => {
+          if (m.channel_type === 'class') {
+            switchMainSection('class');
+            selectActiveClass(m.channel_id);
+            switchClassSubTab('chat');
+          } else {
+            activeDmPeer = m.sender_username;
+            switchMainSection('dm');
+          }
+        }
+      });
+    }
+
+    function dispatchIncomingPostPopup(p) {
+      if (!p || !currentUser || p.author_username === currentUser.username) return;
+      const alertKey = 'post_' + (p.id || `${p.author_username}_${p.created_at}`);
+      if (seenAlertIds.has(alertKey)) return;
+      seenAlertIds.add(alertKey);
+
+      const title = `Status Baru • ${p.author_name || 'Warga Madrasah'}`;
+      const body = p.text || 'Membagikan foto/video baru di Beranda Madrasah.';
+      triggerIncomingMobileAlert(title, body);
+      showCategoryPopup({
+        category: 'feed',
+        title,
+        body,
+        actionLabel: 'Lihat Beranda',
+        onAction: () => switchMainSection('feed')
+      });
+    }
+
     function initSupabaseRealtime() {
       if (!sb) return;
       const isSandboxedPreview = window.location.protocol === 'blob:' ||
@@ -1069,41 +1273,60 @@
         window.location.hostname.includes('scf.');
       if (isSandboxedPreview) {
         setInterval(() => {
-          if (supabaseConnected) syncAllFromSupabase();
+          if (supabaseConnected) syncAllFromSupabase(true);
         }, 5000);
         return;
       }
       try {
         sb.channel('deg-portal-realtime')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_users' }, () => syncAllFromSupabase())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'social_posts' }, (payload) => {
-            if (payload.eventType === 'INSERT' && payload.new && currentUser && payload.new.author_username !== currentUser.username) {
-              triggerIncomingMobileAlert(
-                `Status Baru • ${payload.new.author_name || 'Madrasah'}`,
-                payload.new.text || 'Membagikan foto/video baru di beranda.'
-              );
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_users' }, (payload) => {
+            if (payload.eventType === 'INSERT' && payload.new && payload.new.approved === false && currentUser && currentUser.role === 'headmaster') {
+              showCategoryPopup({
+                category: 'account',
+                title: 'Pendaftaran Akun Baru',
+                body: `${payload.new.full_name} (@${payload.new.username}) mengajukan persetujuan akun.`,
+                actionLabel: 'Tinjau Akun',
+                onAction: () => switchMainSection('users')
+              });
             }
-            syncAllFromSupabase();
+            syncAllFromSupabase(false);
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'social_posts' }, (payload) => {
+            if (payload.eventType === 'INSERT' && payload.new) {
+              dispatchIncomingPostPopup(payload.new);
+            }
+            syncAllFromSupabase(false);
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_messages' }, (payload) => {
-            if (payload.eventType === 'INSERT' && payload.new && currentUser && payload.new.sender_username !== currentUser.username) {
-              const m = payload.new;
-              const isRelevantClass = m.channel_type === 'class' &&
-                (currentUser.classId === 'all' || normalizeClassId(currentUser.classId) === m.channel_id);
-              const isRelevantDm = m.channel_type === 'dm' &&
-                typeof m.channel_id === 'string' && m.channel_id.split('__').includes(currentUser.username);
-              if (isRelevantClass || isRelevantDm) {
-                const title = m.channel_type === 'class'
-                  ? `${m.is_announcement ? '📢 PENGUMUMAN' : '💬 Chat'} KELAS ${m.channel_id}`
-                  : `💬 Pesan dari ${m.sender_name}`;
-                const body = m.text || (m.media_type === 'audio' ? '🎤 Pesan Suara' : m.media_type === 'video' ? '🎬 Lampiran Video' : '🖼️ Lampiran Foto');
-                triggerIncomingMobileAlert(title, `${m.sender_name}: ${body}`);
-              }
+            if (payload.eventType === 'INSERT' && payload.new) {
+              dispatchIncomingMessagePopup(payload.new);
             }
-            syncAllFromSupabase();
+            syncAllFromSupabase(false);
           })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'tu_settings' }, () => syncAllFromSupabase())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'tu_records' }, () => syncAllFromSupabase())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'tu_settings' }, (payload) => {
+            if (payload.new && currentUser) {
+              showCategoryPopup({
+                category: 'tu',
+                title: 'Pembaruan Tarif Administrasi TU',
+                body: `Tarif SPP: Rp ${Number(payload.new.spp_amount || 0).toLocaleString('id-ID')} • Buku: Rp ${Number(payload.new.book_amount || 0).toLocaleString('id-ID')}`,
+                actionLabel: 'Lihat Rincian TU',
+                onAction: () => switchMainSection('tu')
+              });
+            }
+            syncAllFromSupabase(false);
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'tu_records' }, (payload) => {
+            if (payload.new && currentUser && (currentUser.username === payload.new.username || currentUser.role === 'headmaster' || currentUser.role === 'tu_admin')) {
+              showCategoryPopup({
+                category: 'tu',
+                title: `Status Pembayaran • ${payload.new.username}`,
+                body: `SPP: ${payload.new.spp_status || 'BELUM'} | Paket Buku: ${payload.new.book_status || 'BELUM'}`,
+                actionLabel: 'Cek SPP & Buku',
+                onAction: () => switchMainSection('tu')
+              });
+            }
+            syncAllFromSupabase(false);
+          })
           .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'game_rooms' }, (payload) => {
             if (activeGameRoom && payload.new && payload.new.room_code === activeGameRoom.roomCode) {
               activeGameRoom.players = payload.new.players || activeGameRoom.players;
@@ -1116,7 +1339,7 @@
           .subscribe();
       } catch (e) {
         setInterval(() => {
-          if (supabaseConnected) syncAllFromSupabase();
+          if (supabaseConnected) syncAllFromSupabase(true);
         }, 5000);
       }
     }
@@ -1906,7 +2129,13 @@
       document.getElementById('status-text-input').value = '';
       clearStatusMedia();
       playSfx('notify');
-      showToast('Status baru berhasil dipublikasikan!', 'success');
+      showCategoryPopup({
+        category: 'feed',
+        title: 'Status Dipublikasikan',
+        body: postObj.text || 'Lampiran media baru berhasil dibagikan ke beranda madrasah.',
+        actionLabel: 'Lihat Beranda',
+        onAction: () => switchMainSection('feed')
+      });
       renderSocialFeed();
     }
 
@@ -2307,7 +2536,15 @@
       document.getElementById('class-msg-is-announcement').checked = false;
       updateChatSendButton('class');
       playSfx('notify');
-      if (isAnn) showToast(`📢 Pengumuman baru dikirim ke Kelas ${activeClassId}!`, 'warn');
+      if (isAnn) {
+        showCategoryPopup({
+          category: 'announcement',
+          title: `Pengumuman Terkirim • KELAS ${activeClassId}`,
+          body: text,
+          actionLabel: 'Lihat Ruang Kelas',
+          onAction: () => { switchMainSection('class'); selectActiveClass(activeClassId); }
+        });
+      }
       renderClassChat();
     }
 
@@ -2775,7 +3012,13 @@
         sb.from('tu_settings').upsert({ id: 1, spp_amount: spp, book_amount: book }).then(() => {});
       }
       playSfx('notify');
-      showToast('Nominal tarif SPP & Uang Buku berhasil diperbarui!', 'success');
+      showCategoryPopup({
+        category: 'tu',
+        title: 'Tarif SPP & Uang Buku Diperbarui',
+        body: `SPP Rp ${spp.toLocaleString('id-ID')}/bulan • Paket Buku Rp ${book.toLocaleString('id-ID')}/tahun`,
+        actionLabel: 'Buka Administrasi TU',
+        onAction: () => switchMainSection('tu')
+      });
       renderTuSection();
     }
 
@@ -2929,6 +3172,13 @@
         return;
       }
       activeGameRoom.chat.push({ sender: 'Sistem', text: `👥 ${playerName} bergabung dalam mode Antar Pemain!` });
+      showCategoryPopup({
+        category: 'game',
+        title: `Pemain Bergabung • ${activeGameRoom.roomCode}`,
+        body: `${playerName} masuk ke meja ${activeGameRoom.type.toUpperCase()}.`,
+        actionLabel: 'Lihat Meja Game',
+        onAction: () => switchMainSection('arena')
+      });
       playSfx('notify');
       renderActiveGameBoard();
       renderRoomChat();
